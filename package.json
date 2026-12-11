@@ -1,0 +1,29 @@
+{
+  "name": "json-to-excel",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfredo811-gitm/test.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/alfredo811-gitm/test/issues"
+  },
+  "homepage": "https://github.com/alfredo811-gitm/test#readme",
+  "type": "module",
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  }
+}
