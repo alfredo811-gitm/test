@@ -1,18 +1,77 @@
-# SheetShift — JSON to Excel
+# SheetShift — JSON to Excel Converter
 
-Upload or drop a `.json` file, or paste JSON, to preview and download a standard `.xlsx` workbook. Conversion runs locally in the browser; there is no backend or file upload to a server. Inputs are limited to 10 MB.
+SheetShift turns JSON into a downloadable Excel workbook (`.xlsx`). It runs entirely in your browser: no account, backend, or file upload to a server is required.
 
-Arrays become rows, and object keys become columns. A single object becomes one row. Standalone scalar values and array entries that aren't objects go into a `value` column. Nested objects and arrays are stored as JSON text. Null and missing values become blank cells. Use JSON strings for long IDs or numbers that must retain exact digits.
+## Use the converter
 
-## Development
+1. Open the deployed site or run the app locally using the instructions below.
+2. Select **Upload file**, then drag a `.json` file onto the drop area or click **Browse files**. Alternatively, select **Paste JSON** and paste your data.
+3. Check the row and column counts and the preview. The preview shows up to four rows and eight columns; the download includes all rows and columns.
+4. Click **Download Excel**. Open the resulting `.xlsx` file in Excel or another spreadsheet app that supports the format.
 
-```sh
-npm ci
-npm run dev
-npm test
-npm run build
+Click **Try sample data** to test the converter without providing your own file. Uploaded files keep their original base name (for example, `scores.json` becomes `scores.xlsx`); pasted data downloads as `converted.xlsx`.
+
+## Example
+
+```json
+[
+  { "name": "Ada", "score": 98, "active": true },
+  { "name": "Grace", "score": 96, "team": "Research" }
+]
 ```
 
-## GitHub Pages
+The workbook contains one sheet named **Data**:
 
-In the repository, open **Settings → Pages** and select **GitHub Actions** as the source. The included workflow tests, builds, and deploys the site on pushes to `main`. The production build in `dist/` can also be served by any static host.
+| name | score | active | team |
+| --- | ---: | --- | --- |
+| Ada | 98 | TRUE | |
+| Grace | 96 | | Research |
+
+### How JSON maps to Excel
+
+- Each entry in a top-level array becomes a row. A single object becomes one row.
+- Object keys become column headers. If later objects introduce new keys, they get additional columns.
+- A top-level scalar or a non-object entry in an array goes into a `value` column. Nested objects and arrays are stored as JSON text, not flattened into separate columns.
+- Missing fields and `null` values become blank cells. Numbers and booleans are exported as their respective Excel types. Strings that look like formulas remain text.
+- Use JSON strings for long IDs and numbers that must retain every digit. JSON numbers are subject to JavaScript and Excel precision limits.
+
+## Run locally
+
+Install [Node.js](https://nodejs.org/) 22 and npm, then run:
+
+```sh
+git clone https://github.com/alfredo811-gitm/test.git
+cd test
+git switch arena/0eb3883f-test  # Only needed until PR #1 is merged into main
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite (normally `http://localhost:5173`). Run `npm test` for the automated conversion tests and `npm run build` to generate the production site in `dist/`. Serve that directory with a static web server rather than opening `index.html` directly from disk.
+
+## Deploy to GitHub Pages
+
+1. Open the repository on GitHub and go to **Settings → Pages**. You need permission to change repository settings.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Merge the app into `main`. The included **Deploy to GitHub Pages** workflow runs tests, builds the site, and publishes `dist/` on pushes to `main`. Once the workflow is on `main`, you can also run it manually from **Actions**.
+4. Check the workflow run for the deployment result. The published URL appears under **Settings → Pages** after a successful deployment.
+
+You can also deploy `dist/` to another static host. No environment variables or backend are required.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| Invalid JSON | Use double quotes for keys and strings, remove trailing commas and comments, and check for missing brackets. |
+| File rejected | Choose a file ending in `.json` and keep the input at or below 10 MB. |
+| No data to export | Add at least one field or value. An empty array or object has no columns to export. |
+| Excel limit exceeded | Split the input or shorten long values. The export supports up to 1,048,575 data rows plus a header, 16,384 columns, and 32,767 characters per cell. |
+| Download button disabled | Select or paste valid JSON and wait for validation to finish. Check the message below the input for details. |
+
+## Project layout
+
+- `index.html` and `src/style.css` — responsive interface and styles.
+- `src/main.js` — file reading, paste input, preview, and download.
+- `src/workbook.js` — JSON validation and XLSX generation using `fflate`.
+- `src/workbook.test.js` — automated tests for parsing, validation, and workbook output.
+- `.github/workflows/pages.yml` — production build and GitHub Pages deployment.
