@@ -35,9 +35,11 @@ The workbook contains one sheet named **Data**:
 - Missing fields and `null` values become blank cells. Numbers and booleans are exported as their respective Excel types. Strings that look like formulas remain text.
 - Use JSON strings for long IDs and numbers that must retain every digit. JSON numbers are subject to JavaScript and Excel precision limits.
 
-## Run locally
+## Installation guide: run locally
 
-Install [Node.js](https://nodejs.org/) 22 and npm, then run:
+1. Install [Git](https://git-scm.com/downloads) and [Node.js 22](https://nodejs.org/) (npm is included with Node.js).
+2. In a terminal, verify the tools with `git --version`, `node --version`, and `npm --version`.
+3. Clone the project, install its dependencies, and start the local server:
 
 ```sh
 git clone https://github.com/alfredo811-gitm/test.git
@@ -47,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite (normally `http://localhost:5173`). Run `npm test` for the automated conversion tests and `npm run build` to generate the production site in `dist/`. Serve that directory with a static web server rather than opening `index.html` directly from disk.
+4. Open the URL printed by Vite (normally `http://localhost:5173`). Run `npm test` for the automated conversion tests and `npm run build` to generate the production site in `dist/`. Serve that directory with a static web server rather than opening `index.html` directly from disk.
 
 ## Deploy to GitHub Pages
 
@@ -58,12 +60,16 @@ Open the URL printed by Vite (normally `http://localhost:5173`). Run `npm test` 
 
 You can also deploy `dist/` to another static host. No environment variables or backend are required.
 
+## Large files
+
+File uploads accept up to **600 MiB** (629,145,600 bytes), including files above 500 MB. Use the file picker or drag and drop for large inputs instead of pasting. The app processes files in a background worker and reads large top-level arrays in chunks. Conversion still depends on available browser memory and Excel worksheet limits. If the browser runs out of memory or Excel cannot fit the result, split the JSON into smaller arrays and convert each separately.
+
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
 | Invalid JSON | Use double quotes for keys and strings, remove trailing commas and comments, and check for missing brackets. |
-| File rejected | Choose a file ending in `.json` and keep the input at or below 10 MB. |
+| File rejected | Choose a file ending in `.json` and keep the input at or below 600 MiB. |
 | No data to export | Add at least one field or value. An empty array or object has no columns to export. |
 | Excel limit exceeded | Split the input or shorten long values. The export supports up to 1,048,575 data rows plus a header, 16,384 columns, and 32,767 characters per cell. |
 | Download button disabled | Select or paste valid JSON and wait for validation to finish. Check the message below the input for details. |

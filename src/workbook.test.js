@@ -20,3 +20,12 @@ test('exports typed cells and keeps formula-like strings as text',()=>{
  assert.match(xml,/\{"x":2\}/);
  assert.ok(files['[Content_Types].xml']);
 });
+test('reads a large top-level array in chunks and exports a valid ZIP blob',async()=>{
+ const {parseFile}=await import('./workbook.js');
+ const padding=' '.repeat(1024*1024);
+ const file=new Blob(['[',...Array(65).fill(padding),'{"name":"Ada"},{"name":"Grace"}]']);
+ const data=await parseFile(file);
+ assert.deepEqual(data.rows,[{name:'Ada'},{name:'Grace'}]);
+ const zip=unzipSync(new Uint8Array(await workbook(data,true).arrayBuffer()));
+ assert.match(strFromU8(zip['xl/worksheets/sheet1.xml']),/Grace/);
+});
