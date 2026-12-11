@@ -29,3 +29,12 @@ test('reads a large top-level array in chunks and exports a valid ZIP blob',asyn
  const zip=unzipSync(new Uint8Array(await workbook(data,true).arrayBuffer()));
  assert.match(strFromU8(zip['xl/worksheets/sheet1.xml']),/Grace/);
 });
+test('viewer sample preserves nesting and does not alter export data',()=>{
+ const input=Array.from({length:6},()=>({nested:{label:'x'.repeat(300)}}));
+ const data=parse(JSON.stringify(input));
+ const preview=data.sourcePreview();
+ assert.equal(preview.length,4);
+ assert.ok(preview[0].nested.label.endsWith('…'));
+ assert.equal(data.rows[0].nested.label.length,300);
+ assert.equal(data.rows.length,6);
+});

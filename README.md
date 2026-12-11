@@ -11,6 +11,20 @@ SheetShift turns JSON into a downloadable Excel workbook (`.xlsx`). It runs enti
 
 Click **Try sample data** to test the converter without providing your own file. Uploaded files keep their original base name (for example, `scores.json` becomes `scores.xlsx`); pasted data downloads as `converted.xlsx`.
 
+## JSON viewer
+
+After uploading a file or pasting valid JSON, use the buttons in the viewer to switch between five views:
+
+| Mode | What it shows |
+| --- | --- |
+| Code | A formatted JSON sample. |
+| Tree | Expandable nested objects and arrays. |
+| Table | A spreadsheet-style preview of up to four rows and eight columns. |
+| Grid | The same tabular sample organized into one card per row. |
+| Graph | A node-and-branch view of the sample’s JSON structure. |
+
+The viewer limits the sample size, nesting, and text length to stay responsive. Switching modes does not change the data exported to Excel.
+
 ## Example
 
 ```json
@@ -78,6 +92,7 @@ File uploads accept up to **600 MiB** (629,145,600 bytes), including files above
 
 - `index.html` and `src/style.css` — responsive interface and styles.
 - `src/main.js` — file reading, paste input, preview, and download.
+- `src/viewer.js` — Code, Tree, Table, Grid, and Graph views.
 - `src/workbook.js` — JSON validation and XLSX generation using `fflate`.
 - `src/workbook.test.js` — automated tests for parsing, validation, and workbook output.
 - `.github/workflows/pages.yml` — production build and GitHub Pages deployment.

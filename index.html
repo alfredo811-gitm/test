@@ -97,7 +97,10 @@
   <path d="M14 2v5a1 1 0 0 0 1 1h5" />
   <path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1" />
   <path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1" />
-</svg></span><strong id="fileTitle">Drag &amp; drop your JSON file</strong><span id="fileHint">or choose a file from your device</span><button id="browse" class="outline">Browse files</button><input id="file" type="file" accept=".json,application/json" hidden><small>JSON files only · Up to 600 MiB</small></div><div id="paste" hidden><label for="json">Your JSON data</label><textarea id="json" spellcheck="false" placeholder='[{"name": "Ada", "score": 98}]'></textarea></div><p id="status" role="status" hidden></p><div id="preview" hidden></div><div class="actions"><button id="sample" class="sample"><!-- @license lucide-static v1.90.0 - ISC -->
+</svg></span><strong id="fileTitle">Drag &amp; drop your JSON file</strong><span id="fileHint">or choose a file from your device</span><button id="browse" class="outline">Browse files</button><input id="file" type="file" accept=".json,application/json" hidden><small>JSON files only · Up to 600 MiB</small></div><div id="paste" hidden><label for="json">Your JSON data</label><textarea id="json" spellcheck="false" placeholder='[{"name": "Ada", "score": 98}]'></textarea></div><p id="status" role="status" hidden></p><section id="viewer" aria-label="JSON viewer" hidden>
+<div class="viewer-head"><div><h2>JSON viewer</h2><p>Explore a sample of your data. Excel export includes the full dataset.</p></div></div>
+<div id="viewModes" role="group" aria-label="Viewer mode"><button data-view="code" aria-pressed="false">Code</button><button data-view="tree" aria-pressed="false">Tree</button><button data-view="table" aria-pressed="true">Table</button><button data-view="grid" aria-pressed="false">Grid</button><button data-view="graph" aria-pressed="false">Graph</button></div>
+<div id="preview" tabindex="0" role="region" aria-label="JSON preview"></div></section><div class="actions"><button id="sample" class="sample"><!-- @license lucide-static v1.90.0 - ISC -->
 <svg class="icon" aria-hidden="true"
   class="lucide lucide-flask-conical"
   xmlns="http://www.w3.org/2000/svg"

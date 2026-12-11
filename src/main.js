@@ -1,17 +1,24 @@
 import './style.css';
-import {parse,workbook,limit,display} from './workbook.js';
+import {parse,workbook,limit} from './workbook.js';
+import {renderViewer} from './viewer.js';
 const $=id=>document.getElementById(id);
 let mode='file', data, filename, pasted='', fileError='', reading=false, worker, filePreview, exporting=false, timer;
+let view='table';
+function showViewer(){
+ $('viewer').hidden=!data;
+ if(!data){$('preview').replaceChildren();return;}
+ renderViewer($('preview'),view,{columns:data.columns.slice(0,8),rows:data.rows.slice(0,4),source:data.sourcePreview?data.sourcePreview():data.source});
+}
+$('viewModes').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-view]');if(!button)return;
+ view=button.dataset.view;
+ for(const b of $('viewModes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+ showViewer();
+});
 function render(message='',error=false){
  $('status').textContent=message;$('status').hidden=!message;$('status').classList.toggle('error',error);
- $('convert').disabled=!data||exporting;$('preview').hidden=!data;$('preview').replaceChildren();
- if(!data)return;
- const table=document.createElement('table'), columns=data.columns.slice(0,8);
- const head=table.createTHead().insertRow();
- columns.forEach(c=>{const th=document.createElement('th');th.scope='col';th.textContent=c;head.append(th);});
- const body=table.createTBody();
- data.rows.slice(0,4).forEach(r=>{const tr=body.insertRow();columns.forEach(c=>{tr.insertCell().textContent=Object.hasOwn(r,c)?display(r[c]):'';});});
- $('preview').append(table);
+ $('convert').disabled=!data||exporting;
+ showViewer();
 }
 function validate(){
  clearTimeout(timer);data=null;

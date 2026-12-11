@@ -3,9 +3,9 @@ export const limit=600*1024*1024;
 export function parse(text){
  if(new Blob([text]).size>limit) throw Error('JSON must be 600 MiB or smaller.');
  let data;try{data=JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw Error('Invalid JSON. Check the syntax and try again.');}
- return normalize(Array.isArray(data)?data:[data]);
+ return normalize(Array.isArray(data)?data:[data],Array.isArray(data));
 }
-function normalize(values){
+function normalize(values,isArray=true){
  const rows=values.map(v=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{value:v});
  const keys=new Set();
  for(const row of rows) for(const key of Object.keys(row))keys.add(key);
@@ -17,7 +17,17 @@ function normalize(values){
   if(display(v).length>32767)throw Error('A value exceeds Excel’s 32,767-character cell limit.');
  }
  if(columns.some(c=>c.length>32767))throw Error("A header exceeds Excel’s cell limit.");
- return {rows,columns};
+ return {rows,columns,sourcePreview:()=>isArray?values.slice(0,4).map(v=>bounded(v)):bounded(values[0])};
+}
+// Limit preview complexity without changing what gets exported.
+function bounded(value,depth=0){
+ if(typeof value==='string')return value.length>240?value.slice(0,240)+'…':value;
+ if(value===null||typeof value!=='object')return value;
+ if(depth===4)return Array.isArray(value)?'[Array…]':'{Object…}';
+ if(Array.isArray(value))return value.slice(0,6).map(v=>bounded(v,depth+1));
+ const entries=[];
+ for(const key in value){if(Object.hasOwn(value,key))entries.push([key,bounded(value[key],depth+1)]);if(entries.length===8)break;}
+ return Object.fromEntries(entries);
 }
 // Decode large top-level arrays incrementally to avoid browser string-size limits.
 export async function parseFile(file){
